@@ -9,6 +9,7 @@ class MaterialProgress extends Model
     protected $table = 'material_progress';
 
     protected $fillable = [
+        'user_id',
         'session_key',
         'material_id',
         'is_completed',

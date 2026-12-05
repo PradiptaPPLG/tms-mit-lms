@@ -7,21 +7,14 @@ use App\Models\Material;
 use App\Models\MaterialProgress;
 use App\Models\Topic;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 class LmsController extends Controller
 {
-    private function getSessionKey(Request $request): string
-    {
-        if (!$request->session()->has('lms_participant_key')) {
-            $request->session()->put('lms_participant_key', 'participant_' . Str::random(12));
-        }
-        return $request->session()->get('lms_participant_key');
-    }
-
     public function index(Request $request)
     {
-        $sessionKey = $this->getSessionKey($request);
+        $userId = Auth::id();
         $category = $request->get('category', 'all');
         $search = trim((string) $request->get('q', ''));
 
@@ -41,7 +34,7 @@ class LmsController extends Controller
 
         $courses = $coursesQuery->latest()->get();
 
-        $completedIds = MaterialProgress::where('session_key', $sessionKey)
+        $completedIds = MaterialProgress::where('user_id', $userId)
             ->where('is_completed', true)
             ->pluck('material_id')
             ->toArray();
@@ -73,12 +66,12 @@ class LmsController extends Controller
         ));
     }
 
-    public function showCourse(Request $request, string $slug)
+    public function showCourse(string $slug)
     {
-        $sessionKey = $this->getSessionKey($request);
+        $userId = Auth::id();
         $course = Course::with(['topics.materials'])->where('slug', $slug)->firstOrFail();
 
-        $completedIds = MaterialProgress::where('session_key', $sessionKey)
+        $completedIds = MaterialProgress::where('user_id', $userId)
             ->where('is_completed', true)
             ->pluck('material_id')
             ->toArray();
@@ -100,16 +93,16 @@ class LmsController extends Controller
         ));
     }
 
-    public function showMaterial(Request $request, string $slug, Material $material)
+    public function showMaterial(string $slug, Material $material)
     {
-        $sessionKey = $this->getSessionKey($request);
+        $userId = Auth::id();
         $course = Course::with(['topics.materials'])->where('slug', $slug)->firstOrFail();
 
         if ($material->topic->course_id !== $course->id) {
             abort(404);
         }
 
-        $completedIds = MaterialProgress::where('session_key', $sessionKey)
+        $completedIds = MaterialProgress::where('user_id', $userId)
             ->where('is_completed', true)
             ->pluck('material_id')
             ->toArray();
@@ -133,8 +126,8 @@ class LmsController extends Controller
 
     public function toggleProgress(Request $request, Material $material)
     {
-        $sessionKey = $this->getSessionKey($request);
-        $existing = MaterialProgress::where('session_key', $sessionKey)
+        $userId = Auth::id();
+        $existing = MaterialProgress::where('user_id', $userId)
             ->where('material_id', $material->id)
             ->first();
 
@@ -143,8 +136,8 @@ class LmsController extends Controller
             $message = 'Materi ditandai belum selesai.';
         } else {
             MaterialProgress::updateOrCreate(
-                ['session_key' => $sessionKey, 'material_id' => $material->id],
-                ['is_completed' => true, 'completed_at' => now()]
+                ['user_id' => $userId, 'material_id' => $material->id],
+                ['session_key' => 'user_' . $userId, 'is_completed' => true, 'completed_at' => now()]
             );
             $message = 'Materi berhasil diselesaikan!';
         }
@@ -156,35 +149,23 @@ class LmsController extends Controller
         return back()->with('success', $message);
     }
 
-    private function ensureInstructor(Request $request): void
+    private function ensureAdmin(): void
     {
-        if ($request->session()->get('lms_role', 'peserta') !== 'instruktur') {
-            abort(403, 'Akses ditolak. Halaman ini khusus Instruktur / Admin.');
+        if (!Auth::user()?->isAdmin()) {
+            abort(403, 'Akses ditolak. Halaman ini khusus Admin / Instruktur.');
         }
     }
 
-    public function switchRole(Request $request)
+    public function manage()
     {
-        $role = $request->input('role') === 'instruktur' ? 'instruktur' : 'peserta';
-        $request->session()->put('lms_role', $role);
-
-        if ($role === 'peserta' && str_contains((string) url()->previous(), '/manage')) {
-            return redirect()->route('lms.index')->with('success', 'Beralih ke mode Peserta Pelatihan.');
-        }
-
-        return back()->with('success', 'Beralih ke mode ' . ($role === 'instruktur' ? 'Instruktur / Admin.' : 'Peserta Pelatihan.'));
-    }
-
-    public function manage(Request $request)
-    {
-        $this->ensureInstructor($request);
+        $this->ensureAdmin();
         $courses = Course::with(['topics.materials'])->latest()->get();
         return view('lms.manage', compact('courses'));
     }
 
     public function storeCourse(Request $request)
     {
-        $this->ensureInstructor($request);
+        $this->ensureAdmin();
         $data = $request->validate([
             'title' => 'required|string|max:255',
             'category' => 'required|string|max:100',
@@ -204,7 +185,7 @@ class LmsController extends Controller
 
     public function storeTopic(Request $request)
     {
-        $this->ensureInstructor($request);
+        $this->ensureAdmin();
         $data = $request->validate([
             'course_id' => 'required|exists:courses,id',
             'title' => 'required|string|max:255',
@@ -221,7 +202,7 @@ class LmsController extends Controller
 
     public function storeMaterial(Request $request)
     {
-        $this->ensureInstructor($request);
+        $this->ensureAdmin();
         $data = $request->validate([
             'topic_id' => 'required|exists:topics,id',
             'title' => 'required|string|max:255',
