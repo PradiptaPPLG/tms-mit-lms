@@ -96,10 +96,19 @@
                                 </div>
                             </div>
 
-                            <span class="text-xs font-semibold {{ $done ? 'text-emerald-600' : 'text-slate-400 group-hover:text-tms-red' }} shrink-0 flex items-center gap-1">
-                                <span>{{ $done ? 'Selesai' : 'Buka' }}</span>
-                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                            </span>
+                            <div class="flex items-center gap-3 shrink-0">
+                                @if(auth()->user()?->isAdmin())
+                                    <a href="{{ route('lms.builder.edit', $material->id) }}"
+                                       onclick="event.stopPropagation();"
+                                       class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-900 hover:text-white text-[11px] font-semibold text-slate-700 transition">
+                                        Edit Canvas
+                                    </a>
+                                @endif
+                                <span class="text-xs font-semibold {{ $done ? 'text-emerald-600' : 'text-slate-400 group-hover:text-tms-red' }} flex items-center gap-1">
+                                    <span>{{ $done ? 'Selesai' : 'Buka' }}</span>
+                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </span>
+                            </div>
                         </a>
                     @empty
                         <div class="px-5 py-4 text-xs text-slate-400 italic">Belum ada materi pada topik ini.</div>

@@ -163,6 +163,107 @@ class LmsController extends Controller
         return view('lms.manage', compact('courses'));
     }
 
+    public function builder()
+    {
+        $this->ensureAdmin();
+        $courses = Course::with(['topics'])->latest()->get();
+        $editingMaterial = null;
+        return view('lms.builder', compact('courses', 'editingMaterial'));
+    }
+
+    public function editBuilderMaterial(Material $material)
+    {
+        $this->ensureAdmin();
+        $courses = Course::with(['topics'])->latest()->get();
+        $editingMaterial = $material;
+        return view('lms.builder', compact('courses', 'editingMaterial'));
+    }
+
+    public function updateBuilderMaterial(Request $request, Material $material)
+    {
+        $this->ensureAdmin();
+        $data = $request->validate([
+            'topic_id' => 'required|exists:topics,id',
+            'title' => 'required|string|max:255',
+            'type' => 'required|in:article,video,modul',
+            'duration_minutes' => 'required|integer|min:1|max:300',
+            'blocks_json' => 'required|string',
+        ]);
+
+        $blocks = json_decode($data['blocks_json'], true);
+        if (!is_array($blocks) || count($blocks) === 0) {
+            return back()->withInput()->withErrors(['blocks_json' => 'Tambahkan minimal 1 blok konten ke dalam canvas sebelum menyimpan.']);
+        }
+
+        $material->update([
+            'topic_id' => $data['topic_id'],
+            'title' => $data['title'],
+            'type' => $data['type'],
+            'duration_minutes' => $data['duration_minutes'],
+            'blocks' => $blocks,
+        ]);
+
+        $topic = Topic::with('course')->findOrFail($data['topic_id']);
+
+        return redirect()->route('lms.material', [$topic->course->slug, $material->id])
+            ->with('success', 'Perubahan materi dari Canvas Builder berhasil disimpan!');
+    }
+
+    public function uploadBuilderImage(Request $request)
+    {
+        $this->ensureAdmin();
+        $request->validate([
+            'image' => 'required|image|max:5120', // max 5MB
+        ]);
+
+        $file = $request->file('image');
+        $dir = public_path('uploads/materials');
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $filename = 'mat_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+        $file->move($dir, $filename);
+
+        return response()->json([
+            'url' => '/uploads/materials/' . $filename,
+        ]);
+    }
+
+    public function storeBuilderMaterial(Request $request)
+    {
+        $this->ensureAdmin();
+        $data = $request->validate([
+            'topic_id' => 'required|exists:topics,id',
+            'title' => 'required|string|max:255',
+            'type' => 'required|in:article,video,modul',
+            'duration_minutes' => 'required|integer|min:1|max:300',
+            'blocks_json' => 'required|string',
+        ]);
+
+        $blocks = json_decode($data['blocks_json'], true);
+        if (!is_array($blocks) || count($blocks) === 0) {
+            return back()->withInput()->withErrors(['blocks_json' => 'Tambahkan minimal 1 blok konten ke dalam canvas sebelum menyimpan.']);
+        }
+
+        $maxOrder = Material::where('topic_id', $data['topic_id'])->max('order') ?? 0;
+
+        $material = Material::create([
+            'topic_id' => $data['topic_id'],
+            'order' => $maxOrder + 1,
+            'title' => $data['title'],
+            'type' => $data['type'],
+            'duration_minutes' => $data['duration_minutes'],
+            'content' => '<p>Materi disusun menggunakan Canvas Builder.</p>',
+            'blocks' => $blocks,
+        ]);
+
+        $topic = Topic::with('course')->findOrFail($data['topic_id']);
+
+        return redirect()->route('lms.material', [$topic->course->slug, $material->id])
+            ->with('success', 'Materi dari Canvas Builder berhasil disimpan!');
+    }
+
     public function storeCourse(Request $request)
     {
         $this->ensureAdmin();

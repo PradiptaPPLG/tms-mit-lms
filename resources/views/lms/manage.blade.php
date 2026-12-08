@@ -5,7 +5,19 @@
 @section('page_subtitle', 'Tambah program pelatihan, topik pembelajaran, dan materi baru')
 
 @section('content')
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <!-- Banner Canvas Builder -->
+    <div class="mas-card p-5 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-l-4 border-l-red-600">
+        <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Susun Materi Lebih Visual dengan Canvas Builder</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Tambahkan Header, Video YouTube, Box Foto, Tugas Pilihan Ganda (PG), dan Essay secara drag-and-drop.</p>
+        </div>
+        <a href="{{ route('lms.builder') }}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shrink-0 shadow-sm">
+            <i data-lucide="layout-template" class="w-4 h-4"></i>
+            <span>Buka Canvas Builder</span>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <!-- Form 1: Tambah Program Pelatihan -->
         <div class="mas-card p-5">
             <div class="flex items-center gap-2 mb-4">
@@ -91,60 +103,6 @@
                 </div>
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
                     Simpan Topik
-                </button>
-            </form>
-        </div>
-
-        <!-- Form 3: Tambah Materi -->
-        <div class="mas-card p-5">
-            <div class="flex items-center gap-2 mb-4">
-                <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <i data-lucide="file-plus-2" class="w-4 h-4"></i>
-                </div>
-                <h2 class="text-sm font-bold text-slate-900">3. Tambah Materi Belajar</h2>
-            </div>
-
-            <form action="{{ route('lms.materials.store') }}" method="POST" class="space-y-3">
-                @csrf
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Topik</label>
-                    <select name="topic_id" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-tms-red">
-                        @foreach($courses as $c)
-                            <optgroup label="{{ $c->title }}">
-                                @foreach($c->topics as $t)
-                                    <option value="{{ $t->id }}">{{ $t->title }}</option>
-                                @endforeach
-                            </optgroup>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Materi</label>
-                    <input type="text" name="title" required placeholder="Contoh: Konfigurasi Nginx & SSL"
-                           class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-tms-red">
-                </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tipe</label>
-                        <select name="type" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-tms-red">
-                            <option value="article">Article</option>
-                            <option value="video">Video</option>
-                            <option value="modul">Modul</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Durasi (Menit)</label>
-                        <input type="number" name="duration_minutes" value="15" min="1" required
-                               class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-tms-red">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Materi (HTML / Teks)</label>
-                    <textarea name="content" rows="3" required placeholder="<p>Tuliskan isi materi pembelajaran di sini...</p>"
-                              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-tms-red"></textarea>
-                </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                    Simpan Materi
                 </button>
             </form>
         </div>

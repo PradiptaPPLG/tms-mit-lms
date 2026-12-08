@@ -155,6 +155,11 @@
                         <i data-lucide="layers" class="w-4 h-4 shrink-0 {{ request()->routeIs('lms.manage') ? 'text-red-600' : 'text-slate-400' }}"></i>
                         <span class="truncate">Kelola Kurikulum</span>
                     </a>
+                    <a href="{{ route('lms.builder') }}"
+                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-all {{ request()->routeIs('lms.builder') ? 'bg-red-50 text-red-600 font-semibold border-l-2 border-red-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium border-l-2 border-transparent' }}">
+                        <i data-lucide="layout-template" class="w-4 h-4 shrink-0 {{ request()->routeIs('lms.builder') ? 'text-red-600' : 'text-slate-400' }}"></i>
+                        <span class="truncate">Canvas Builder</span>
+                    </a>
                 @endif
 
                 <a href="{{ route('lms.profile') }}"
@@ -291,25 +296,58 @@
         </main>
     </div>
 
-    <!-- 4. MOBILE BOTTOM NAVIGATION (Konsisten dengan SIMAK-TMS) -->
-    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 md:hidden flex items-center justify-around h-16 px-2">
-        <a href="{{ route('lms.index') }}"
-           class="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold {{ request()->routeIs('lms.index', 'lms.course', 'lms.material') ? 'text-red-600' : 'text-slate-500' }}">
-            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
-            <span>Pelatihan</span>
-        </a>
-        @if($isAdmin)
-            <a href="{{ route('lms.manage') }}"
-               class="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold {{ request()->routeIs('lms.manage') ? 'text-red-600' : 'text-slate-500' }}">
-                <i data-lucide="layers" class="w-5 h-5"></i>
-                <span>Kelola</span>
-            </a>
-        @endif
-        <a href="{{ route('lms.profile') }}"
-           class="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold {{ request()->routeIs('lms.profile*') ? 'text-red-600' : 'text-slate-500' }}">
-            <i data-lucide="user" class="w-5 h-5"></i>
-            <span>Profil</span>
-        </a>
+    <!-- 4. MOBILE BOTTOM NAVIGATION (Floating Center Button ala SIMAK-TMS / MAS-PKL) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 md:hidden h-16 px-2">
+        <div class="grid {{ $isAdmin ? 'grid-cols-5' : 'grid-cols-3' }} items-center h-full max-w-md mx-auto">
+            @if($isAdmin)
+                <a href="{{ route('lms.manage') }}"
+                   class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold {{ request()->routeIs('lms.manage') ? 'text-red-600' : 'text-slate-500' }}">
+                    <i data-lucide="layers" class="w-5 h-5"></i>
+                    <span>Kelola</span>
+                </a>
+                <a href="{{ route('lms.builder') }}"
+                   class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold {{ request()->routeIs('lms.builder') ? 'text-red-600' : 'text-slate-500' }}">
+                    <i data-lucide="layout-template" class="w-5 h-5"></i>
+                    <span>Canvas</span>
+                </a>
+            @else
+                <button type="button" onclick="openMobileDrawer()"
+                        class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                    <span>Menu</span>
+                </button>
+            @endif
+
+            <!-- Floating Center Button (Pelatihan / Katalog) -->
+            <div class="flex flex-col items-center justify-center relative -top-4">
+                <a href="{{ route('lms.index') }}"
+                   class="w-13 h-13 w-[52px] h-[52px] rounded-full flex items-center justify-center shadow-lg border-4 border-white transition-transform active:scale-95 {{ request()->routeIs('lms.index', 'lms.course', 'lms.material') ? 'bg-red-600 text-white shadow-red-600/30' : 'bg-slate-900 text-white shadow-slate-900/25' }}">
+                    <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                </a>
+                <span class="text-[10px] font-bold mt-0.5 {{ request()->routeIs('lms.index', 'lms.course', 'lms.material') ? 'text-red-600' : 'text-slate-600' }}">Pelatihan</span>
+            </div>
+
+            @if($isAdmin)
+                <a href="{{ route('lms.profile') }}"
+                   class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold {{ request()->routeIs('lms.profile*') ? 'text-red-600' : 'text-slate-500' }}">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span>Profil</span>
+                </a>
+                <form action="{{ route('logout') }}" method="POST" class="flex justify-center">
+                    @csrf
+                    <button type="submit" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500 hover:text-red-600">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                        <span>Keluar</span>
+                    </button>
+                </form>
+            @else
+                <a href="{{ route('lms.profile') }}"
+                   class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold {{ request()->routeIs('lms.profile*') ? 'text-red-600' : 'text-slate-500' }}">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span>Profil</span>
+                </a>
+            @endif
+        </div>
     </nav>
 
     <script>

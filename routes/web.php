@@ -24,6 +24,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile', [ProfileController::class, 'update'])->name('lms.profile.update');
 
     Route::get('/manage', [LmsController::class, 'manage'])->name('lms.manage');
+    Route::get('/manage/builder', [LmsController::class, 'builder'])->name('lms.builder');
+    Route::post('/manage/builder', [LmsController::class, 'storeBuilderMaterial'])->name('lms.builder.store');
+    Route::get('/manage/builder/{material}/edit', [LmsController::class, 'editBuilderMaterial'])->name('lms.builder.edit');
+    Route::post('/manage/builder/{material}', [LmsController::class, 'updateBuilderMaterial'])->name('lms.builder.update');
+    Route::post('/manage/builder/upload-image', [LmsController::class, 'uploadBuilderImage'])->name('lms.builder.upload-image');
     Route::post('/manage/courses', [LmsController::class, 'storeCourse'])->name('lms.courses.store');
     Route::post('/manage/topics', [LmsController::class, 'storeTopic'])->name('lms.topics.store');
     Route::post('/manage/materials', [LmsController::class, 'storeMaterial'])->name('lms.materials.store');

@@ -14,7 +14,12 @@ class Material extends Model
         'type',
         'duration_minutes',
         'content',
+        'blocks',
         'video_url',
+    ];
+
+    protected $casts = [
+        'blocks' => 'array',
     ];
 
     public function topic(): BelongsTo

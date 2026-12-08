@@ -11,9 +11,18 @@
             Kembali ke Kurikulum Kelas
         </a>
 
-        <span class="px-3 py-1 rounded-full text-xs font-bold {{ $isCompleted ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
-            {{ $isCompleted ? 'Sudah Selesai' : 'Sedang Dipelajari' }}
-        </span>
+        <div class="flex items-center gap-2">
+            @if(auth()->user()?->isAdmin())
+                <a href="{{ route('lms.builder.edit', $material->id) }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-red-600 text-white text-xs font-bold transition">
+                    <i data-lucide="layout-template" class="w-3.5 h-3.5"></i>
+                    <span>Edit di Canvas</span>
+                </a>
+            @endif
+            <span class="px-3 py-1 rounded-full text-xs font-bold {{ $isCompleted ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
+                {{ $isCompleted ? 'Sudah Selesai' : 'Sedang Dipelajari' }}
+            </span>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -32,9 +41,97 @@
 
                 <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-5">{{ $material->title }}</h2>
 
-                <div class="prose-lms text-sm sm:text-base">
-                    {!! $material->content !!}
-                </div>
+                @if(is_array($material->blocks) && count($material->blocks) > 0)
+                    <div class="space-y-5">
+                        @foreach($material->blocks as $bIdx => $block)
+                            @php $bType = $block['type'] ?? 'text'; @endphp
+
+                            @if($bType === 'header')
+                                <div class="rounded-2xl bg-gradient-to-r from-slate-900 to-red-900 text-white p-5 overflow-hidden">
+                                    <h3 class="text-lg sm:text-xl font-extrabold break-words" style="overflow-wrap: anywhere;">{{ $block['text'] ?? '' }}</h3>
+                                    @if(!empty($block['subtitle']))
+                                        <p class="text-xs text-slate-200 mt-1 break-words" style="overflow-wrap: anywhere;">{{ $block['subtitle'] }}</p>
+                                    @endif
+                                </div>
+
+                            @elseif($bType === 'text')
+                                <div class="prose-lms text-sm sm:text-base text-slate-700 leading-relaxed break-words" style="overflow-wrap: anywhere;">
+                                    {!! $block['text'] ?? '' !!}
+                                </div>
+
+                            @elseif($bType === 'youtube')
+                                @php
+                                    $ytUrl = $block['url'] ?? '';
+                                    preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/', $ytUrl, $m);
+                                    $ytId = $m[1] ?? null;
+                                @endphp
+                                <div class="space-y-2">
+                                    @if($ytId)
+                                        <div class="rounded-2xl overflow-hidden aspect-video bg-slate-900 shadow-sm">
+                                            <iframe class="w-full h-full" src="https://www.youtube.com/embed/{{ $ytId }}" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                                        </div>
+                                    @endif
+                                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                                        @if(!empty($block['caption']))
+                                            <p class="text-xs text-slate-500 italic">{{ $block['caption'] }}</p>
+                                        @endif
+                                        @if(!empty($ytUrl))
+                                            <a href="{{ $ytUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 hover:underline">
+                                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka di YouTube
+                                            </a>
+                                        @endif
+                                    </div>
+                                </div>
+
+                            @elseif($bType === 'photo' && !empty($block['url']))
+                                <figure class="space-y-2">
+                                    <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+                                        <img src="{{ $block['url'] }}" alt="{{ $block['caption'] ?? 'Foto Materi' }}" class="w-full max-h-96 object-contain mx-auto">
+                                    </div>
+                                    @if(!empty($block['caption']))
+                                        <figcaption class="text-xs text-slate-500 text-center">{{ $block['caption'] }}</figcaption>
+                                    @endif
+                                </figure>
+
+                            @elseif($bType === 'quiz_pg')
+                                @php $letters = ['A', 'B', 'C', 'D']; @endphp
+                                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-3" data-pg-answer="{{ $block['answer'] ?? 0 }}">
+                                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-red-600">
+                                        <i data-lucide="list-checks" class="w-4 h-4"></i>
+                                        <span>Latihan Pilihan Ganda</span>
+                                    </div>
+                                    <p class="text-sm font-bold text-slate-900">{{ $block['question'] ?? '' }}</p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        @foreach(($block['options'] ?? []) as $oIdx => $opt)
+                                            <button type="button"
+                                                    onclick="checkPgAnswer(this, {{ $oIdx }}, {{ (int) ($block['answer'] ?? 0) }})"
+                                                    class="pg-opt-btn flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-200 text-left text-xs font-semibold text-slate-700 hover:border-red-400 transition">
+                                                <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-bold flex items-center justify-center shrink-0">{{ $letters[$oIdx] ?? '' }}</span>
+                                                <span>{{ $opt }}</span>
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                    <div class="pg-feedback text-xs font-bold hidden"></div>
+                                </div>
+
+                            @elseif($bType === 'quiz_essay')
+                                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-3">
+                                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                                        <i data-lucide="pen-line" class="w-4 h-4"></i>
+                                        <span>Tugas Essay</span>
+                                    </div>
+                                    <p class="text-sm font-bold text-slate-900">{{ $block['question'] ?? '' }}</p>
+                                    <textarea rows="3" placeholder="Tuliskan jawaban essay Anda di sini..."
+                                              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-red-500"></textarea>
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+                @else
+                    <div class="prose-lms text-sm sm:text-base">
+                        {!! $material->content !!}
+                    </div>
+                @endif
 
                 <!-- Action Bar: Tandai Selesai & Navigasi -->
                 <div class="mt-8 pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -104,3 +201,25 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    function checkPgAnswer(btn, selected, correct) {
+        const box = btn.closest('[data-pg-answer]');
+        const feedback = box.querySelector('.pg-feedback');
+        box.querySelectorAll('.pg-opt-btn').forEach(b => {
+            b.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-red-500', 'bg-red-50');
+        });
+        feedback.classList.remove('hidden', 'text-emerald-600', 'text-red-600');
+        if (selected === correct) {
+            btn.classList.add('border-emerald-500', 'bg-emerald-50');
+            feedback.classList.add('text-emerald-600');
+            feedback.textContent = 'Jawaban benar!';
+        } else {
+            btn.classList.add('border-red-500', 'bg-red-50');
+            feedback.classList.add('text-red-600');
+            feedback.textContent = 'Kurang tepat, coba pilih opsi lain.';
+        }
+    }
+</script>
+@endpush
