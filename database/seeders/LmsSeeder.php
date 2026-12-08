@@ -25,6 +25,20 @@ class LmsSeeder extends Seeder
         );
 
         User::updateOrCreate(
+            ['email' => 'pembimbing@mit.id'],
+            [
+                'name' => 'Pembimbing Pelatihan MIT',
+                'username' => 'pembimbing',
+                'role' => 'pembimbing',
+                'phone' => '081355556666',
+                'institution' => 'PT. Teknologi Multi Sistem',
+                'interest' => 'Web Engineering, AI & Bimbingan Teknologi',
+                'bio' => 'Pembimbing program pelatihan dan bootcamp MIT.',
+                'password' => Hash::make('password'),
+            ]
+        );
+
+        User::updateOrCreate(
             ['email' => 'peserta@mit.id'],
             [
                 'name' => 'Peserta Pelatihan MIT',

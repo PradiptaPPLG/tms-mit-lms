@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 class Course extends Model
 {
     protected $fillable = [
+        'instructor_id',
         'title',
         'slug',
         'category',
@@ -18,6 +19,16 @@ class Course extends Model
         'duration_hours',
         'is_published',
     ];
+
+    public function instructor()
+    {
+        return $this->belongsTo(User::class, 'instructor_id');
+    }
+
+    public function students()
+    {
+        return $this->belongsToMany(User::class, 'course_user')->withTimestamps();
+    }
 
     public function topics(): HasMany
     {

@@ -34,4 +34,19 @@ class User extends Authenticatable
     {
         return $this->role === 'admin';
     }
+
+    public function isPembimbing(): bool
+    {
+        return $this->role === 'pembimbing';
+    }
+
+    public function isPeserta(): bool
+    {
+        return $this->role === 'peserta';
+    }
+
+    public function enrolledCourses()
+    {
+        return $this->belongsToMany(Course::class, 'course_user')->withTimestamps();
+    }
 }

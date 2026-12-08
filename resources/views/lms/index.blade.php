@@ -5,11 +5,7 @@
 @section('page_subtitle', 'Program Bimbingan Teknologi MIT • PT. Teknologi Multi Sistem')
 
 @section('content')
-    @php
-        $overallPercent = $totalMaterialsAll > 0 ? (int) round(($totalCompletedAll / $totalMaterialsAll) * 100) : 0;
-    @endphp
-
-    <!-- Hero Banner + Ringkasan Progres -->
+    <!-- Hero Banner -->
     <div class="rounded-2xl bg-gradient-to-br from-tms-black via-slate-900 to-tms-redDarker text-white p-6 sm:p-8 mb-6 shadow-lg relative overflow-hidden">
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
             <div class="max-w-2xl">
@@ -18,29 +14,22 @@
                     MIT Learning Management System
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug mb-2">
-                    Tingkatkan Skill Teknologi Bersama Bootcamp &amp; Bimtek MIT
+                    Program Pelatihan &amp; Bimbingan Teknologi Anda
                 </h2>
                 <p class="text-sm text-slate-300 leading-relaxed">
-                    Pelajari materi terstruktur mulai dari Topik 1 hingga proyek akhir, pantau progres belajar secara real-time, dan kuasai stack industri.
+                    Akses program pelatihan yang diberikan oleh pembimbing Anda, pelajari setiap topik, dan kumpulkan tugas langsung di sini.
                 </p>
             </div>
 
             <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 min-w-[240px]">
-                <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
-                    <span>Progres Belajar Kamu</span>
-                    <span class="font-bold text-white">{{ $overallPercent }}%</span>
-                </div>
-                <div class="w-full h-2.5 bg-white/15 rounded-full overflow-hidden mb-3">
-                    <div class="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 rounded-full transition-all" style="width: {{ $overallPercent }}%"></div>
-                </div>
                 <div class="grid grid-cols-2 gap-3 text-xs">
-                    <div class="bg-black/20 rounded-xl p-2.5">
-                        <div class="text-slate-400">Program</div>
-                        <div class="text-base font-bold text-white">{{ $courses->count() }} Kelas</div>
+                    <div class="bg-black/20 rounded-xl p-3">
+                        <div class="text-slate-400">Program Diikuti</div>
+                        <div class="text-lg font-bold text-white">{{ $courses->count() }} Kelas</div>
                     </div>
-                    <div class="bg-black/20 rounded-xl p-2.5">
-                        <div class="text-slate-400">Selesai</div>
-                        <div class="text-base font-bold text-emerald-400">{{ $totalCompletedAll }}/{{ $totalMaterialsAll }}</div>
+                    <div class="bg-black/20 rounded-xl p-3">
+                        <div class="text-slate-400">Total Topik</div>
+                        <div class="text-lg font-bold text-emerald-400">{{ $totalTopicsAll }} Topik</div>
                     </div>
                 </div>
             </div>
@@ -84,10 +73,7 @@
                 <i data-lucide="book-open" class="w-6 h-6"></i>
             </div>
             <h3 class="text-base font-bold text-slate-800 mb-1">Belum ada program pelatihan</h3>
-            <p class="text-xs text-slate-500 mb-4">Coba ubah kata kunci pencarian atau tambahkan kelas baru di menu Kelola Kurikulum.</p>
-            <a href="{{ route('lms.manage') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-tms-red text-white text-xs font-semibold">
-                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Program
-            </a>
+            <p class="text-xs text-slate-500">Anda belum didaftarkan ke program pelatihan oleh pembimbing.</p>
         </div>
     @else
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -118,25 +104,12 @@
                                     <i data-lucide="user-check" class="w-3.5 h-3.5 text-slate-400"></i>
                                     {{ $course->instructor_name }}
                                 </span>
-                                <span>{{ $course->topics->count() }} Topik · {{ $course->total_materials }} Materi</span>
-                            </div>
-
-                            <div>
-                                <div class="flex items-center justify-between text-[11px] mb-1">
-                                    <span class="text-slate-500 font-medium">Progres</span>
-                                    <span class="font-bold {{ $course->progress_percent === 100 ? 'text-emerald-600' : 'text-slate-800' }}">
-                                        {{ $course->progress_percent }}%
-                                    </span>
-                                </div>
-                                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                                    <div class="h-full {{ $course->progress_percent === 100 ? 'bg-emerald-500' : 'bg-tms-red' }} rounded-full"
-                                         style="width: {{ $course->progress_percent }}%"></div>
-                                </div>
+                                <span>{{ $course->topics->count() }} Topik</span>
                             </div>
 
                             <a href="{{ route('lms.course', $course->slug) }}"
                                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-tms-red text-white text-xs font-semibold transition">
-                                <span>{{ $course->completed_materials > 0 ? 'Lanjutkan Belajar' : 'Lihat Kurikulum' }}</span>
+                                <span>Buka Program</span>
                                 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                             </a>
                         </div>

@@ -1,63 +1,52 @@
 @extends('layouts.lms')
 
-@section('title', 'Canvas Builder Materi')
-@section('page_title', 'Canvas Builder Materi')
-@section('page_subtitle', 'Susun materi & tugas secara visual dengan drag-and-drop blok seperti Canva / Google Sites')
+@section('title', 'Canvas Topik: ' . $topic->title)
+@section('page_title', 'Canvas Builder Topik')
+@section('page_subtitle', $topic->course->title . ' • ' . $topic->title)
 
 @section('content')
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <a href="{{ route('lms.manage') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-red-600 transition">
+        <a href="{{ route('pembimbing.course.show', $topic->course_id) }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-red-600 transition">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            Kembali ke Kelola Kurikulum
+            Kembali ke {{ $topic->course->title }}
         </a>
         <div class="text-xs text-slate-500">
             Seret blok dari sidebar kanan ke canvas, atau klik langsung untuk menambahkan.
         </div>
     </div>
 
-    <form action="{{ $editingMaterial ? route('lms.builder.update', $editingMaterial->id) : route('lms.builder.store') }}" method="POST" id="builderForm">
+    <form action="{{ route('pembimbing.topic.canvas.update', $topic->id) }}" method="POST" id="builderForm">
         @csrf
         <input type="hidden" name="blocks_json" id="blocksJsonInput">
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <!-- KIRI / TENGAH: CANVAS AREA -->
             <div class="lg:col-span-8 space-y-4">
-                <!-- Kotak Metadata & Judul Materi -->
-                <div class="mas-card p-5 space-y-4 border-t-4 border-t-red-600">
+                <!-- Kotak Metadata Topik -->
+                <div class="mas-card p-5 space-y-3 border-t-4 border-t-red-600">
                     <div>
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Judul Materi</label>
-                        <input type="text" name="title" value="{{ old('title', $editingMaterial->title ?? '') }}" required
-                               placeholder="Klik untuk mengetik judul materi..."
-                               class="w-full text-lg sm:text-xl font-extrabold text-slate-900 placeholder:text-slate-300 border-0 border-b border-slate-200 pb-2 focus:outline-none focus:border-red-600 bg-transparent">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Judul Topik</label>
+                        <input type="text" name="title" value="{{ old('title', $topic->title) }}" required
+                               class="w-full text-lg sm:text-xl font-extrabold text-slate-900 border-0 border-b border-slate-200 pb-2 focus:outline-none focus:border-red-600 bg-transparent">
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilih Topik</label>
-                            <select name="topic_id" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-red-500">
-                                @foreach($courses as $c)
-                                    <optgroup label="{{ $c->title }}">
-                                        @foreach($c->topics as $t)
-                                            <option value="{{ $t->id }}" {{ (old('topic_id', $editingMaterial->topic_id ?? '') == $t->id) ? 'selected' : '' }}>{{ $t->title }}</option>
-                                        @endforeach
-                                    </optgroup>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Tipe Utama</label>
-                            @php $selType = old('type', $editingMaterial->type ?? 'article'); @endphp
-                            <select name="type" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-red-500">
-                                <option value="article" {{ $selType === 'article' ? 'selected' : '' }}>Article / Modul</option>
-                                <option value="video" {{ $selType === 'video' ? 'selected' : '' }}>Video Pembelajaran</option>
-                                <option value="modul" {{ $selType === 'modul' ? 'selected' : '' }}>Tugas / Kuis</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Estimasi (Menit)</label>
-                            <input type="number" name="duration_minutes" value="{{ old('duration_minutes', $editingMaterial->duration_minutes ?? 20) }}" min="1" max="300" required
-                                   class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-red-500">
-                        </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Ringkasan Topik (Opsional)</label>
+                        <input type="text" name="summary" value="{{ old('summary', $topic->summary) }}"
+                               placeholder="Ringkasan singkat topik..."
+                               class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-red-500">
+                    </div>
+
+                    <!-- Pengaturan Upload Tugas Peserta -->
+                    <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center gap-3">
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-800">
+                            <input type="checkbox" name="allow_task_upload" value="1" {{ old('allow_task_upload', $topic->allow_task_upload) ? 'checked' : '' }}
+                                   class="rounded border-slate-300 text-red-600 focus:ring-red-500">
+                            <span>Aktifkan Kotak Upload Tugas Peserta</span>
+                        </label>
+                        <input type="text" name="task_title" value="{{ old('task_title', $topic->task_title) }}"
+                               placeholder="Judul tugas peserta (mis: Upload Praktik HTML)..."
+                               class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-red-500">
                     </div>
                 </div>
 
@@ -68,8 +57,8 @@
                         <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
                             <i data-lucide="mouse-pointer-click" class="w-6 h-6"></i>
                         </div>
-                        <p class="text-sm font-bold text-slate-600">Canvas Masih Kosong</p>
-                        <p class="text-xs text-slate-400 mt-1">Drag atau klik komponen di sidebar kanan (Header, YouTube, Foto, PG, Essay)</p>
+                        <p class="text-sm font-bold text-slate-600">Canvas Topik Masih Kosong</p>
+                        <p class="text-xs text-slate-400 mt-1">Drag atau klik komponen di sidebar kanan (Header, Paragraf, YouTube, Box Foto, File Soal)</p>
                     </div>
                 </div>
 
@@ -78,12 +67,12 @@
                     <button type="submit"
                             class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-md shadow-red-600/20 transition">
                         <i data-lucide="save" class="w-4 h-4"></i>
-                        <span>Simpan &amp; Terbitkan Materi</span>
+                        <span>Simpan Topik</span>
                     </button>
                 </div>
             </div>
 
-            <!-- KANAN: SIDEBAR PALET BLOK & TEMPLATE TUGAS -->
+            <!-- KANAN: SIDEBAR PALET BLOK & STYLE TEKS -->
             <div class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
                 <div class="mas-card p-5 space-y-4">
                     <div>
@@ -117,36 +106,18 @@
                         </button>
                     </div>
 
-                    <div class="pt-3 border-t border-slate-100">
-                        <h3 class="text-sm font-extrabold text-slate-900 mb-1">Template Tugas</h3>
-                        <p class="text-[11px] text-slate-500 mb-3">Tambahkan soal interaktif untuk peserta</p>
-
-                        <div class="space-y-2">
-                            <button type="button" draggable="true" data-block-type="quiz_pg"
-                                    class="palette-item w-full flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-red-50 hover:border-red-300 text-left transition cursor-grab">
-                                <div class="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0">
-                                    <i data-lucide="list-checks" class="w-4 h-4"></i>
-                                </div>
-                                <div>
-                                    <div class="text-xs font-bold text-slate-800">Pilihan Ganda (PG)</div>
-                                    <div class="text-[10px] text-slate-500">Soal + 4 opsi A/B/C/D + kunci</div>
-                                </div>
-                            </button>
-
-                            <button type="button" draggable="true" data-block-type="quiz_essay"
-                                    class="palette-item w-full flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-red-50 hover:border-red-300 text-left transition cursor-grab">
-                                <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
-                                    <i data-lucide="pen-line" class="w-4 h-4"></i>
-                                </div>
-                                <div>
-                                    <div class="text-xs font-bold text-slate-800">Tugas Essay</div>
-                                    <div class="text-[10px] text-slate-500">Pertanyaan uraian untuk peserta</div>
-                                </div>
-                            </button>
+                    <button type="button" draggable="true" data-block-type="task_file"
+                            class="palette-item w-full flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-red-50 hover:border-red-300 text-left transition cursor-grab">
+                        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="file-up" class="w-4 h-4"></i>
                         </div>
-                    </div>
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Upload Soal / Modul</div>
+                            <div class="text-[10px] text-slate-500">Lampiran PDF/DOCX/ZIP soal dari pembimbing</div>
+                        </div>
+                    </button>
 
-                    <!-- Panel Style Teks (di bawah Tugas Essay) -->
+                    <!-- Panel Style Teks -->
                     <div class="pt-3 border-t border-slate-100">
                         <h3 class="text-sm font-extrabold text-slate-900 mb-1">Style Teks</h3>
                         <p class="text-[11px] text-slate-500 mb-3">Klik di blok Paragraf atau blok teksnya, lalu pilih style:</p>
@@ -177,7 +148,7 @@
 
 @push('scripts')
 <script>
-    let blocks = @json($editingMaterial->blocks ?? []);
+    let blocks = @json($topic->blocks ?? []);
     let activeRichIdx = null;
 
     function execActiveRichCmd(cmd) {
@@ -209,16 +180,8 @@
                 return { id, type, url: '', caption: '' };
             case 'photo':
                 return { id, type, url: '', caption: '' };
-            case 'quiz_pg':
-                return {
-                    id,
-                    type,
-                    question: 'Tuliskan pertanyaan pilihan ganda di sini...',
-                    options: ['Opsi A', 'Opsi B', 'Opsi C', 'Opsi D'],
-                    answer: 0
-                };
-            case 'quiz_essay':
-                return { id, type, question: 'Tuliskan instruksi atau pertanyaan tugas essay...', placeholder: 'Peserta menuliskan jawaban di sini...' };
+            case 'task_file':
+                return { id, type, url: '', name: '', caption: '' };
             default:
                 return { id, type: 'text', text: '' };
         }
@@ -281,25 +244,6 @@
             } else if (blk.type === 'text') {
                 label = 'Teks / Paragraf';
                 bodyHtml = `
-                    <div class="flex items-center gap-1 pb-2 border-b border-slate-100">
-                        <button type="button" onmousedown="event.preventDefault(); execRichCmd(${idx}, 'bold')"
-                                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-50 hover:text-red-600 text-xs font-black text-slate-700 transition" title="Bold">
-                            B
-                        </button>
-                        <button type="button" onmousedown="event.preventDefault(); execRichCmd(${idx}, 'italic')"
-                                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-50 hover:text-red-600 text-xs italic font-serif font-bold text-slate-700 transition" title="Italic">
-                            I
-                        </button>
-                        <button type="button" onmousedown="event.preventDefault(); execRichCmd(${idx}, 'insertUnorderedList')"
-                                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-50 hover:text-red-600 text-xs font-bold text-slate-700 transition inline-flex items-center gap-1" title="Bullet Point">
-                            <i data-lucide="list" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button type="button" onmousedown="event.preventDefault(); execRichCmd(${idx}, 'insertOrderedList')"
-                                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-50 hover:text-red-600 text-xs font-bold text-slate-700 transition inline-flex items-center gap-1" title="Numbered List">
-                            <i data-lucide="list-ordered" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <span class="text-[10px] text-slate-400 ml-2">Klik style untuk teks baru, atau blok teks lalu pilih style</span>
-                    </div>
                     <div id="rich_editor_${idx}" contenteditable="true"
                          onfocus="activeRichIdx = ${idx}"
                          oninput="blocks[${idx}].text = this.innerHTML"
@@ -313,7 +257,7 @@
                            class="w-full text-xs px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-red-500"
                            placeholder="Tempel link YouTube (contoh: https://www.youtube.com/watch?v=...)">
                     <div id="yt_preview_${idx}" class="${ytId ? '' : 'hidden'} rounded-xl overflow-hidden aspect-video bg-slate-900">
-                        ${ytId ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" allowfullscreen></iframe>` : ''}
+                        ${ytId ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>` : ''}
                     </div>
                     <input type="text" value="${escapeHtml(blk.caption)}" oninput="blocks[${idx}].caption = this.value"
                            class="w-full text-xs px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200" placeholder="Keterangan video (opsional)...">
@@ -324,8 +268,8 @@
                     <label class="flex flex-col items-center justify-center gap-1.5 p-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:border-red-400 hover:bg-red-50/30 cursor-pointer transition">
                         <i data-lucide="upload-cloud" class="w-6 h-6 text-slate-400"></i>
                         <span class="text-xs font-bold text-slate-700">${blk.url ? 'Ganti File Foto' : 'Pilih File Foto dari Perangkat'}</span>
-                        <span class="text-[10px] text-slate-400" id="photo_status_${idx}">JPG, PNG, WEBP (Maks. 5MB)</span>
-                        <input type="file" accept="image/*" class="hidden" onchange="uploadPhotoFile(${idx}, this)">
+                        <span class="text-[10px] text-slate-400" id="file_status_${idx}">JPG, PNG, WEBP (Maks. 10MB)</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="uploadCanvasFile(${idx}, this, 'photo')">
                     </label>
                     <div id="photo_preview_${idx}" class="${blk.url ? '' : 'hidden'} rounded-xl overflow-hidden border border-slate-200 bg-slate-50 max-h-56 flex items-center justify-center">
                         ${blk.url ? `<img src="${escapeHtml(blk.url)}" class="max-h-56 object-contain">` : ''}
@@ -333,30 +277,19 @@
                     <input type="text" value="${escapeHtml(blk.caption)}" oninput="blocks[${idx}].caption = this.value"
                            class="w-full text-xs px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200" placeholder="Caption foto (opsional)...">
                 `;
-            } else if (blk.type === 'quiz_pg') {
-                label = 'Template Tugas: Pilihan Ganda (PG)';
-                const letters = ['A', 'B', 'C', 'D'];
+            } else if (blk.type === 'task_file') {
+                label = 'Upload Soal / Modul Tugas';
                 bodyHtml = `
-                    <input type="text" value="${escapeHtml(blk.question)}" oninput="blocks[${idx}].question = this.value"
-                           class="w-full text-xs font-bold px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-red-500" placeholder="Pertanyaan Pilihan Ganda...">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        ${blk.options.map((opt, oIdx) => `
-                            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
-                                <input type="radio" name="ans_${idx}" ${blk.answer === oIdx ? 'checked' : ''} onchange="blocks[${idx}].answer = ${oIdx}" title="Kunci Jawaban">
-                                <span class="text-xs font-bold text-slate-500">${letters[oIdx]}.</span>
-                                <input type="text" value="${escapeHtml(opt)}" oninput="blocks[${idx}].options[${oIdx}] = this.value"
-                                       class="flex-1 text-xs bg-transparent focus:outline-none">
-                            </div>
-                        `).join('')}
-                    </div>
-                    <div class="text-[10px] text-slate-400">Pilih radio button di sebelah opsi untuk menandai kunci jawaban benar.</div>
-                `;
-            } else if (blk.type === 'quiz_essay') {
-                label = 'Template Tugas: Essay';
-                bodyHtml = `
-                    <textarea rows="2" oninput="blocks[${idx}].question = this.value"
-                              class="w-full text-xs font-semibold px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-red-500"
-                              placeholder="Tuliskan pertanyaan / instruksi tugas essay...">${escapeHtml(blk.question)}</textarea>
+                    <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:border-red-400 cursor-pointer transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <i data-lucide="file-text" class="w-5 h-5 text-red-600 shrink-0"></i>
+                            <span class="text-xs font-bold text-slate-700 truncate" id="file_status_${idx}">${blk.name ? escapeHtml(blk.name) : 'Pilih File Soal (PDF, DOCX, ZIP, dll)'}</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-bold shrink-0">Pilih File</span>
+                        <input type="file" class="hidden" onchange="uploadCanvasFile(${idx}, this, 'task_file')">
+                    </label>
+                    <input type="text" value="${escapeHtml(blk.caption)}" oninput="blocks[${idx}].caption = this.value"
+                           class="w-full text-xs px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200" placeholder="Instruksi soal untuk peserta (opsional)...">
                 `;
             }
 
@@ -384,6 +317,45 @@
         lucide.createIcons();
     }
 
+    function execRichCmd(idx, cmd) {
+        const editor = document.getElementById('rich_editor_' + idx);
+        if (!editor) return;
+        editor.focus();
+        document.execCommand(cmd, false, null);
+        blocks[idx].text = editor.innerHTML;
+    }
+
+    async function uploadCanvasFile(idx, input, type) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const statusEl = document.getElementById('file_status_' + idx);
+        if (statusEl) statusEl.textContent = 'Mengunggah file...';
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('_token', '{{ csrf_token() }}');
+
+        try {
+            const res = await fetch('{{ route('pembimbing.upload-file') }}', {
+                method: 'POST',
+                body: formData
+            });
+            const json = await res.json();
+            if (res.ok && json.url) {
+                blocks[idx].url = json.url;
+                blocks[idx].name = json.name || file.name;
+                if (type === 'photo') {
+                    updatePhotoPreview(idx, json.url);
+                }
+                if (statusEl) statusEl.textContent = json.name || 'File berhasil diunggah!';
+            } else {
+                if (statusEl) statusEl.textContent = 'Gagal mengunggah file.';
+            }
+        } catch (err) {
+            if (statusEl) statusEl.textContent = 'Terjadi kesalahan saat mengunggah.';
+        }
+    }
+
     function updateYtPreview(idx, url) {
         const ytId = extractYoutubeId(url);
         const box = document.getElementById('yt_preview_' + idx);
@@ -394,42 +366,6 @@
         } else {
             box.classList.add('hidden');
             box.innerHTML = '';
-        }
-    }
-
-    function execRichCmd(idx, cmd) {
-        const editor = document.getElementById('rich_editor_' + idx);
-        if (!editor) return;
-        editor.focus();
-        document.execCommand(cmd, false, null);
-        blocks[idx].text = editor.innerHTML;
-    }
-
-    async function uploadPhotoFile(idx, input) {
-        const file = input.files && input.files[0];
-        if (!file) return;
-        const statusEl = document.getElementById('photo_status_' + idx);
-        if (statusEl) statusEl.textContent = 'Mengunggah foto...';
-
-        const formData = new FormData();
-        formData.append('image', file);
-        formData.append('_token', '{{ csrf_token() }}');
-
-        try {
-            const res = await fetch('{{ route('lms.builder.upload-image') }}', {
-                method: 'POST',
-                body: formData
-            });
-            const json = await res.json();
-            if (res.ok && json.url) {
-                blocks[idx].url = json.url;
-                updatePhotoPreview(idx, json.url);
-                if (statusEl) statusEl.textContent = 'Foto berhasil diunggah!';
-            } else {
-                if (statusEl) statusEl.textContent = 'Gagal mengunggah foto.';
-            }
-        } catch (err) {
-            if (statusEl) statusEl.textContent = 'Terjadi kesalahan saat mengunggah.';
         }
     }
 

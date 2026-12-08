@@ -13,7 +13,20 @@ class Topic extends Model
         'order',
         'title',
         'summary',
+        'blocks',
+        'allow_task_upload',
+        'task_title',
     ];
+
+    protected $casts = [
+        'blocks' => 'array',
+        'allow_task_upload' => 'boolean',
+    ];
+
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(TopicSubmission::class)->latest();
+    }
 
     public function course(): BelongsTo
     {

@@ -101,6 +101,9 @@
                     <span>Peserta: <strong>peserta</strong> / <code class="text-slate-700">peserta@mit.id</code></span>
                 </div>
                 <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70">
+                    <span>Pembimbing: <strong>pembimbing</strong> / <code class="text-slate-700">pembimbing@mit.id</code></span>
+                </div>
+                <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70">
                     <span>Admin: <strong>admin</strong> / <code class="text-slate-700">admin@mit.id</code></span>
                 </div>
             </div>

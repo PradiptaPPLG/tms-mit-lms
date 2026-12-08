@@ -118,6 +118,8 @@
     @php
         $authUser = auth()->user();
         $isAdmin = $authUser && $authUser->isAdmin();
+        $isPembimbing = $authUser && $authUser->isPembimbing();
+        $roleLabel = $isAdmin ? 'Admin Data Master' : ($isPembimbing ? 'Pembimbing MIT' : 'Peserta Pelatihan');
     @endphp
 
     <!-- 1. DESKTOP LEFT SIDEBAR (Hitam - Putih - Merah TMS Style, Konsisten dengan SIMAK-TMS) -->
@@ -140,25 +142,31 @@
             <!-- Navigation Links -->
             <nav class="p-3.5 space-y-1">
                 <div class="px-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    {{ $isAdmin ? 'Area Instruktur / Admin' : 'Aktivitas Peserta' }}
+                    {{ $isAdmin ? 'Data Master Admin' : ($isPembimbing ? 'Area Pembimbing' : 'Aktivitas Peserta') }}
                 </div>
 
-                <a href="{{ route('lms.index') }}"
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-all {{ request()->routeIs('lms.index', 'lms.course', 'lms.material') ? 'bg-red-50 text-red-600 font-semibold border-l-2 border-red-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium border-l-2 border-transparent' }}">
-                    <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0 {{ request()->routeIs('lms.index', 'lms.course', 'lms.material') ? 'text-red-600' : 'text-slate-400' }}"></i>
-                    <span class="truncate">Katalog Pelatihan</span>
-                </a>
-
                 @if($isAdmin)
-                    <a href="{{ route('lms.manage') }}"
-                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-all {{ request()->routeIs('lms.manage') ? 'bg-red-50 text-red-600 font-semibold border-l-2 border-red-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium border-l-2 border-transparent' }}">
-                        <i data-lucide="layers" class="w-4 h-4 shrink-0 {{ request()->routeIs('lms.manage') ? 'text-red-600' : 'text-slate-400' }}"></i>
+                    <a href="{{ route('admin.peserta') }}"
+                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-all {{ request()->routeIs('admin.peserta') ? 'bg-red-50 text-red-600 font-semibold border-l-2 border-red-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium border-l-2 border-transparent' }}">
+                        <i data-lucide="users" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.peserta') ? 'text-red-600' : 'text-slate-400' }}"></i>
+                        <span class="truncate">Data Peserta</span>
+                    </a>
+                    <a href="{{ route('admin.pembimbing') }}"
+                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-all {{ request()->routeIs('admin.pembimbing') ? 'bg-red-50 text-red-600 font-semibold border-l-2 border-red-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium border-l-2 border-transparent' }}">
+                        <i data-lucide="user-check" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.pembimbing') ? 'text-red-600' : 'text-slate-400' }}"></i>
+                        <span class="truncate">Data Pembimbing</span>
+                    </a>
+                @elseif($isPembimbing)
+                    <a href="{{ route('pembimbing.kurikulum') }}"
+                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-all {{ request()->routeIs('pembimbing.*') ? 'bg-red-50 text-red-600 font-semibold border-l-2 border-red-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium border-l-2 border-transparent' }}">
+                        <i data-lucide="layers" class="w-4 h-4 shrink-0 {{ request()->routeIs('pembimbing.*') ? 'text-red-600' : 'text-slate-400' }}"></i>
                         <span class="truncate">Kelola Kurikulum</span>
                     </a>
-                    <a href="{{ route('lms.builder') }}"
-                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-all {{ request()->routeIs('lms.builder') ? 'bg-red-50 text-red-600 font-semibold border-l-2 border-red-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium border-l-2 border-transparent' }}">
-                        <i data-lucide="layout-template" class="w-4 h-4 shrink-0 {{ request()->routeIs('lms.builder') ? 'text-red-600' : 'text-slate-400' }}"></i>
-                        <span class="truncate">Canvas Builder</span>
+                @else
+                    <a href="{{ route('lms.index') }}"
+                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-all {{ request()->routeIs('lms.index', 'lms.course', 'lms.topic') ? 'bg-red-50 text-red-600 font-semibold border-l-2 border-red-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium border-l-2 border-transparent' }}">
+                        <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0 {{ request()->routeIs('lms.index', 'lms.course', 'lms.topic') ? 'text-red-600' : 'text-slate-400' }}"></i>
+                        <span class="truncate">Program Saya</span>
                     </a>
                 @endif
 
@@ -178,7 +186,7 @@
                 </div>
                 <div class="min-w-0 flex-1">
                     <div class="text-xs font-bold text-slate-900 truncate">{{ $authUser->name }}</div>
-                    <div class="text-[10px] text-slate-500 truncate">{{ $isAdmin ? 'Admin / Instruktur' : 'Peserta Pelatihan' }}</div>
+                    <div class="text-[10px] text-slate-500 truncate">{{ $roleLabel }}</div>
                 </div>
             </a>
 
@@ -206,14 +214,24 @@
                 </button>
             </div>
             <nav class="p-4 space-y-1">
-                <a href="{{ route('lms.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('lms.index', 'lms.course', 'lms.material') ? 'bg-red-50 text-red-600 font-semibold' : 'text-slate-600' }}">
-                    <i data-lucide="graduation-cap" class="w-4 h-4"></i>
-                    <span>Katalog Pelatihan</span>
-                </a>
                 @if($isAdmin)
-                    <a href="{{ route('lms.manage') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('lms.manage') ? 'bg-red-50 text-red-600 font-semibold' : 'text-slate-600' }}">
+                    <a href="{{ route('admin.peserta') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.peserta') ? 'bg-red-50 text-red-600 font-semibold' : 'text-slate-600' }}">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Data Peserta</span>
+                    </a>
+                    <a href="{{ route('admin.pembimbing') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.pembimbing') ? 'bg-red-50 text-red-600 font-semibold' : 'text-slate-600' }}">
+                        <i data-lucide="user-check" class="w-4 h-4"></i>
+                        <span>Data Pembimbing</span>
+                    </a>
+                @elseif($isPembimbing)
+                    <a href="{{ route('pembimbing.kurikulum') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('pembimbing.*') ? 'bg-red-50 text-red-600 font-semibold' : 'text-slate-600' }}">
                         <i data-lucide="layers" class="w-4 h-4"></i>
                         <span>Kelola Kurikulum</span>
+                    </a>
+                @else
+                    <a href="{{ route('lms.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('lms.index', 'lms.course', 'lms.topic') ? 'bg-red-50 text-red-600 font-semibold' : 'text-slate-600' }}">
+                        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                        <span>Program Saya</span>
                     </a>
                 @endif
                 <a href="{{ route('lms.profile') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('lms.profile*') ? 'bg-red-50 text-red-600 font-semibold' : 'text-slate-600' }}">
@@ -248,21 +266,13 @@
             </div>
 
             <div class="flex items-center gap-2.5 shrink-0">
-                @if($isAdmin)
-                    <a href="{{ route('lms.manage') }}"
-                       class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
-                        <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-red-600"></i>
-                        <span>Kelola Materi</span>
-                    </a>
-                @endif
-
                 <a href="{{ route('lms.profile') }}" class="flex items-center gap-2 pl-2 sm:border-l border-slate-200">
                     <div class="w-8 h-8 rounded-full {{ $isAdmin ? 'bg-slate-900 text-white' : 'bg-red-50 text-red-600 border border-red-200' }} flex items-center justify-center font-bold text-xs">
                         {{ strtoupper(substr($authUser->name, 0, 2)) }}
                     </div>
                     <div class="hidden sm:block text-left">
                         <div class="text-xs font-semibold text-slate-800 leading-tight">{{ $authUser->name }}</div>
-                        <div class="text-[10px] text-slate-500">{{ $isAdmin ? 'Admin / Instruktur' : 'Peserta Pelatihan' }}</div>
+                        <div class="text-[10px] text-slate-500">{{ $roleLabel }}</div>
                     </div>
                 </a>
             </div>
@@ -298,55 +308,29 @@
 
     <!-- 4. MOBILE BOTTOM NAVIGATION (Floating Center Button ala SIMAK-TMS / MAS-PKL) -->
     <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 md:hidden h-16 px-2">
-        <div class="grid {{ $isAdmin ? 'grid-cols-5' : 'grid-cols-3' }} items-center h-full max-w-md mx-auto">
-            @if($isAdmin)
-                <a href="{{ route('lms.manage') }}"
-                   class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold {{ request()->routeIs('lms.manage') ? 'text-red-600' : 'text-slate-500' }}">
-                    <i data-lucide="layers" class="w-5 h-5"></i>
-                    <span>Kelola</span>
-                </a>
-                <a href="{{ route('lms.builder') }}"
-                   class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold {{ request()->routeIs('lms.builder') ? 'text-red-600' : 'text-slate-500' }}">
-                    <i data-lucide="layout-template" class="w-5 h-5"></i>
-                    <span>Canvas</span>
-                </a>
-            @else
-                <button type="button" onclick="openMobileDrawer()"
-                        class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
-                    <i data-lucide="menu" class="w-5 h-5"></i>
-                    <span>Menu</span>
-                </button>
-            @endif
+        <div class="grid grid-cols-3 items-center h-full max-w-md mx-auto">
+            <button type="button" onclick="openMobileDrawer()"
+                    class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+                <span>Menu</span>
+            </button>
 
-            <!-- Floating Center Button (Pelatihan / Katalog) -->
+            <!-- Floating Center Button -->
             <div class="flex flex-col items-center justify-center relative -top-4">
-                <a href="{{ route('lms.index') }}"
-                   class="w-13 h-13 w-[52px] h-[52px] rounded-full flex items-center justify-center shadow-lg border-4 border-white transition-transform active:scale-95 {{ request()->routeIs('lms.index', 'lms.course', 'lms.material') ? 'bg-red-600 text-white shadow-red-600/30' : 'bg-slate-900 text-white shadow-slate-900/25' }}">
-                    <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                <a href="{{ $isAdmin ? route('admin.peserta') : ($isPembimbing ? route('pembimbing.kurikulum') : route('lms.index')) }}"
+                   class="w-[52px] h-[52px] rounded-full flex items-center justify-center shadow-lg border-4 border-white transition-transform active:scale-95 bg-red-600 text-white shadow-red-600/30">
+                    <i data-lucide="{{ $isAdmin ? 'users' : ($isPembimbing ? 'layers' : 'graduation-cap') }}" class="w-6 h-6"></i>
                 </a>
-                <span class="text-[10px] font-bold mt-0.5 {{ request()->routeIs('lms.index', 'lms.course', 'lms.material') ? 'text-red-600' : 'text-slate-600' }}">Pelatihan</span>
+                <span class="text-[10px] font-bold mt-0.5 text-red-600">
+                    {{ $isAdmin ? 'Master' : ($isPembimbing ? 'Kurikulum' : 'Pelatihan') }}
+                </span>
             </div>
 
-            @if($isAdmin)
-                <a href="{{ route('lms.profile') }}"
-                   class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold {{ request()->routeIs('lms.profile*') ? 'text-red-600' : 'text-slate-500' }}">
-                    <i data-lucide="user" class="w-5 h-5"></i>
-                    <span>Profil</span>
-                </a>
-                <form action="{{ route('logout') }}" method="POST" class="flex justify-center">
-                    @csrf
-                    <button type="submit" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500 hover:text-red-600">
-                        <i data-lucide="log-out" class="w-5 h-5"></i>
-                        <span>Keluar</span>
-                    </button>
-                </form>
-            @else
-                <a href="{{ route('lms.profile') }}"
-                   class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold {{ request()->routeIs('lms.profile*') ? 'text-red-600' : 'text-slate-500' }}">
-                    <i data-lucide="user" class="w-5 h-5"></i>
-                    <span>Profil</span>
-                </a>
-            @endif
+            <a href="{{ route('lms.profile') }}"
+               class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold {{ request()->routeIs('lms.profile*') ? 'text-red-600' : 'text-slate-500' }}">
+                <i data-lucide="user" class="w-5 h-5"></i>
+                <span>Profil</span>
+            </a>
         </div>
     </nav>
 
