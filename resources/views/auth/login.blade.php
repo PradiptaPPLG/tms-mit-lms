@@ -33,9 +33,7 @@
     <div class="w-full max-w-md">
         <!-- Logo & Header (Hitam - Putih - Merah TMS Style) -->
         <div class="text-center mb-6">
-            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-red-500/25 mb-3">
-                MIT
-            </div>
+            <img src="{{ asset('images/mit-logo.jpg') }}" alt="MIT-LMS Logo" class="w-16 h-16 mx-auto rounded-2xl object-cover shadow-lg shadow-red-500/20 mb-3">
             <h1 class="text-2xl font-black tracking-tight text-slate-900">MIT-LMS</h1>
             <p class="text-xs text-slate-500 mt-1">Platform Bimbingan Teknologi &amp; Bootcamp</p>
             <p class="text-[11px] font-bold text-red-600 uppercase tracking-wider mt-0.5">PT. Teknologi Multi Sistem</p>
@@ -84,7 +82,6 @@
                         <input type="checkbox" name="remember" class="rounded border-slate-300 text-red-600 focus:ring-red-500">
                         <span>Ingat saya</span>
                     </label>
-                    <a href="{{ route('register') }}" class="font-bold text-red-600 hover:text-red-700">Daftar Peserta Baru</a>
                 </div>
 
                 <button type="submit"

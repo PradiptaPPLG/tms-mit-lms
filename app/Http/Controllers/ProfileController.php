@@ -30,7 +30,20 @@ class ProfileController extends Controller
             'interest' => 'nullable|string|max:200',
             'bio' => 'nullable|string|max:500',
             'password' => 'nullable|string|min:6|confirmed',
+            'cropped_avatar' => 'nullable|string',
         ]);
+
+        if (!empty($data['cropped_avatar']) && str_starts_with($data['cropped_avatar'], 'data:image/')) {
+            $dir = public_path('uploads/avatars');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $parts = explode(',', $data['cropped_avatar'], 2);
+            $decoded = base64_decode($parts[1] ?? '');
+            if ($decoded !== false) {
+                file_put_contents($dir . DIRECTORY_SEPARATOR . 'user_' . $user->id . '.jpg', $decoded);
+            }
+        }
 
         $updateData = [
             'name' => $data['name'],

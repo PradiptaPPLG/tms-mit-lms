@@ -10,6 +10,30 @@
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
             Kembali ke Daftar Topik
         </a>
+
+        <span class="px-3 py-1 rounded-full text-xs font-bold {{ $isTopicCompleted ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
+            {{ $isTopicCompleted ? 'Topik Selesai' : 'Sedang Dipelajari' }}
+        </span>
+    </div>
+
+    <!-- Course Progress Bar di Atas (ala Bitt) -->
+    <div class="mas-card p-4 sm:p-5 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2.5">
+            <div class="min-w-0">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Progres Kursus</div>
+                <div class="text-sm sm:text-base font-extrabold text-slate-900 truncate">{{ $course->title }}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs font-semibold text-slate-500">{{ $completedCount }}/{{ $totalTopics }} Topik</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold {{ $progressPercent === 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-50 text-red-600' }}">
+                    {{ $progressPercent }}%
+                </span>
+            </div>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300 {{ $progressPercent === 100 ? 'bg-emerald-500' : 'bg-gradient-to-r from-red-500 to-red-600' }}"
+                 style="width: {{ $progressPercent }}%"></div>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -99,21 +123,34 @@
                     </div>
                 @endif
 
-                <!-- Navigasi Antar Topik -->
-                <div class="mt-8 pt-6 border-t border-slate-200 flex items-center justify-between gap-3">
+                <!-- Navigasi & Tandai Selesai -->
+                <div class="mt-8 pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         @if($prevTopic)
                             <a href="{{ route('lms.topic', [$course->slug, $prevTopic->id]) }}"
-                               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                               class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
                                 <i data-lucide="chevron-left" class="w-4 h-4"></i>
                                 Topik Sebelumnya
                             </a>
                         @endif
                     </div>
-                    <div>
-                        @if($nextTopic)
+
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <form action="{{ route('lms.topic.toggle', [$course->slug, $topic->id]) }}" method="POST">
+                            @csrf
+                            @if(!$isTopicCompleted && $nextTopic)
+                                <input type="hidden" name="next_url" value="{{ route('lms.topic', [$course->slug, $nextTopic->id]) }}">
+                            @endif
+                            <button type="submit"
+                                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition shadow-sm {{ $isTopicCompleted ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white' }}">
+                                <i data-lucide="{{ $isTopicCompleted ? 'rotate-ccw' : 'check-circle-2' }}" class="w-4 h-4"></i>
+                                <span>{{ $isTopicCompleted ? 'Batalkan Selesai' : ($nextTopic ? 'Selesai & Lanjut' : 'Tandai Selesai') }}</span>
+                            </button>
+                        </form>
+
+                        @if($nextTopic && $isTopicCompleted)
                             <a href="{{ route('lms.topic', [$course->slug, $nextTopic->id]) }}"
-                               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">
+                               class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">
                                 Topik Berikutnya
                                 <i data-lucide="chevron-right" class="w-4 h-4"></i>
                             </a>
@@ -167,9 +204,11 @@
             </div>
             <div class="p-3 space-y-1">
                 @foreach($course->topics as $t)
+                    @php $tDone = in_array($t->id, $completedTopicIds, true); @endphp
                     <a href="{{ route('lms.topic', [$course->slug, $t->id]) }}"
                        class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs transition {{ $t->id === $topic->id ? 'bg-red-50 text-red-600 font-bold border border-red-200' : 'text-slate-600 hover:bg-slate-50' }}">
-                        <i data-lucide="{{ $t->id === $topic->id ? 'play-circle' : 'book-open' }}" class="w-4 h-4 shrink-0"></i>
+                        <i data-lucide="{{ $tDone ? 'check-circle-2' : ($t->id === $topic->id ? 'play-circle' : 'book-open') }}"
+                           class="w-4 h-4 shrink-0 {{ $tDone ? 'text-emerald-600' : '' }}"></i>
                         <span class="truncate">{{ $t->title }}</span>
                     </a>
                 @endforeach

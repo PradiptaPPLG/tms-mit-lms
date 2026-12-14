@@ -120,16 +120,70 @@
         $isAdmin = $authUser && $authUser->isAdmin();
         $isPembimbing = $authUser && $authUser->isPembimbing();
         $roleLabel = $isAdmin ? 'Admin Data Master' : ($isPembimbing ? 'Pembimbing MIT' : 'Peserta Pelatihan');
+        $bannerFile = storage_path('app/sidebar_banners.json');
+        $allBanners = file_exists($bannerFile) ? (json_decode(file_get_contents($bannerFile), true) ?: []) : [];
+        $sidebarBanner = $authUser ? ($allBanners[$authUser->role] ?? null) : null;
+        $hasSidebarBanner = !empty($sidebarBanner['image']) || !empty($sidebarBanner['title']) || !empty($sidebarBanner['subtitle']);
     @endphp
 
+    <style>
+        @media (min-width: 768px) {
+            html.sidebar-collapsed #desktopSidebar { transform: translateX(-100%); }
+            html.sidebar-collapsed #mainContentWrapper { padding-left: 0 !important; }
+        }
+        /* Dark Mode Global Overrides (TMS Neutral Charcoal Style) */
+        html.dark body,
+        html.dark #mainContentWrapper,
+        html.dark .bg-slate-50,
+        html.dark .bg-gray-50 { background-color: #18191a !important; color: #f4f4f5 !important; }
+        html.dark aside,
+        html.dark header,
+        html.dark .mas-card,
+        html.dark .bg-white,
+        html.dark .bg-white\/95,
+        html.dark .bg-white\/90,
+        html.dark nav.fixed.bottom-0 { background-color: #242526 !important; color: #f4f4f5 !important; }
+        html.dark .bg-slate-100,
+        html.dark .bg-slate-50\/50 { background-color: #3a3b3c !important; }
+        html.dark .border-slate-200,
+        html.dark .border-slate-200\/80,
+        html.dark .border-slate-100,
+        html.dark .border-gray-200 { border-color: #3a3b3c !important; }
+        html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+        html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #3a3b3c !important; }
+        html.dark .text-slate-900,
+        html.dark .text-slate-800,
+        html.dark .text-gray-900,
+        html.dark .text-gray-800 { color: #f4f4f5 !important; }
+        html.dark .text-slate-700,
+        html.dark .text-slate-600,
+        html.dark .text-gray-700,
+        html.dark .text-gray-600 { color: #d4d4d8 !important; }
+        html.dark .text-slate-500,
+        html.dark .text-slate-400 { color: #a1a1aa !important; }
+        html.dark input:not([type="checkbox"]):not([type="radio"]),
+        html.dark select,
+        html.dark textarea { background-color: #18191a !important; color: #f4f4f5 !important; border-color: #3e4042 !important; }
+        html.dark .bg-red-50 { background-color: rgba(220, 38, 38, 0.16) !important; }
+        html.dark .hover\:bg-slate-50:hover,
+        html.dark .hover\:bg-slate-100:hover { background-color: #3a3b3c !important; }
+        html.dark .hover\:text-slate-900:hover { color: #ffffff !important; }
+    </style>
+    <script>
+        if (localStorage.getItem('mit_sidebar_collapsed') === '1') {
+            document.documentElement.classList.add('sidebar-collapsed');
+        }
+        if (localStorage.getItem('mit_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+
     <!-- 1. DESKTOP LEFT SIDEBAR (Hitam - Putih - Merah TMS Style, Konsisten dengan SIMAK-TMS) -->
-    <aside class="fixed inset-y-0 left-0 w-64 bg-white border-r border-slate-200 hidden md:flex flex-col justify-between z-30 overflow-y-auto no-scrollbar">
+    <aside id="desktopSidebar" class="fixed inset-y-0 left-0 w-64 bg-white border-r border-slate-200 hidden md:flex flex-col justify-between z-30 overflow-y-auto no-scrollbar transition-transform duration-300 ease-in-out">
         <div>
             <!-- App Brand Header -->
             <div class="h-16 flex items-center px-6 border-b border-slate-100 gap-3">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center font-black text-white text-xs shadow-sm shrink-0">
-                    MIT
-                </div>
+                <img src="{{ asset('images/mit-logo.jpg') }}" alt="MIT-LMS Logo" class="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0">
                 <div>
                     <div class="font-black text-base tracking-tight text-slate-900 flex items-center gap-1.5">
                         <span>MIT-LMS</span>
@@ -139,64 +193,60 @@
                 </div>
             </div>
 
+            @if($hasSidebarBanner)
+                <!-- Sidebar Welcome Banner (TMS Style) -->
+                <div class="relative w-full h-28 overflow-hidden bg-slate-900 flex items-end border-b border-slate-200">
+                    @if(!empty($sidebarBanner['image']))
+                        <img src="{{ asset($sidebarBanner['image']) }}" alt="Welcome Banner" class="absolute inset-0 w-full h-full object-cover">
+                    @endif
+                    <div class="relative z-10 w-full px-4 py-3 bg-gradient-to-t from-black/85 via-black/45 to-transparent">
+                        @if(!empty($sidebarBanner['title']))
+                            <div class="text-xs font-bold text-white leading-tight truncate">{{ $sidebarBanner['title'] }}</div>
+                        @endif
+                        @if(!empty($sidebarBanner['subtitle']))
+                            <div class="text-[10px] text-slate-200 truncate mt-0.5">{{ $sidebarBanner['subtitle'] }}</div>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
             <!-- Navigation Links -->
-            <nav class="p-3.5 space-y-1">
-                <div class="px-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            <nav class="py-3.5 space-y-0.5">
+                <div class="px-6 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                     {{ $isAdmin ? 'Data Master Admin' : ($isPembimbing ? 'Area Pembimbing' : 'Aktivitas Peserta') }}
                 </div>
 
                 @if($isAdmin)
                     <a href="{{ route('admin.peserta') }}"
-                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-all {{ request()->routeIs('admin.peserta') ? 'bg-red-50 text-red-600 font-semibold border-l-2 border-red-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium border-l-2 border-transparent' }}">
+                       class="flex items-center gap-2.5 px-6 py-2.5 text-[13px] transition-all {{ request()->routeIs('admin.peserta') ? 'bg-red-50 text-red-600 font-semibold border-l-4 border-red-600' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent' }}">
                         <i data-lucide="users" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.peserta') ? 'text-red-600' : 'text-slate-400' }}"></i>
                         <span class="truncate">Data Peserta</span>
                     </a>
                     <a href="{{ route('admin.pembimbing') }}"
-                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-all {{ request()->routeIs('admin.pembimbing') ? 'bg-red-50 text-red-600 font-semibold border-l-2 border-red-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium border-l-2 border-transparent' }}">
+                       class="flex items-center gap-2.5 px-6 py-2.5 text-[13px] transition-all {{ request()->routeIs('admin.pembimbing') ? 'bg-red-50 text-red-600 font-semibold border-l-4 border-red-600' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent' }}">
                         <i data-lucide="user-check" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.pembimbing') ? 'text-red-600' : 'text-slate-400' }}"></i>
                         <span class="truncate">Data Pembimbing</span>
                     </a>
+                    <a href="{{ route('admin.banners') }}"
+                       class="flex items-center gap-2.5 px-6 py-2.5 text-[13px] transition-all {{ request()->routeIs('admin.banners*') ? 'bg-red-50 text-red-600 font-semibold border-l-4 border-red-600' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent' }}">
+                        <i data-lucide="image" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.banners*') ? 'text-red-600' : 'text-slate-400' }}"></i>
+                        <span class="truncate">Banner Sidebar</span>
+                    </a>
                 @elseif($isPembimbing)
                     <a href="{{ route('pembimbing.kurikulum') }}"
-                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-all {{ request()->routeIs('pembimbing.*') ? 'bg-red-50 text-red-600 font-semibold border-l-2 border-red-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium border-l-2 border-transparent' }}">
+                       class="flex items-center gap-2.5 px-6 py-2.5 text-[13px] transition-all {{ request()->routeIs('pembimbing.*') ? 'bg-red-50 text-red-600 font-semibold border-l-4 border-red-600' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent' }}">
                         <i data-lucide="layers" class="w-4 h-4 shrink-0 {{ request()->routeIs('pembimbing.*') ? 'text-red-600' : 'text-slate-400' }}"></i>
                         <span class="truncate">Kelola Kurikulum</span>
                     </a>
                 @else
                     <a href="{{ route('lms.index') }}"
-                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-all {{ request()->routeIs('lms.index', 'lms.course', 'lms.topic') ? 'bg-red-50 text-red-600 font-semibold border-l-2 border-red-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium border-l-2 border-transparent' }}">
+                       class="flex items-center gap-2.5 px-6 py-2.5 text-[13px] transition-all {{ request()->routeIs('lms.index', 'lms.course', 'lms.topic') ? 'bg-red-50 text-red-600 font-semibold border-l-4 border-red-600' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent' }}">
                         <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0 {{ request()->routeIs('lms.index', 'lms.course', 'lms.topic') ? 'text-red-600' : 'text-slate-400' }}"></i>
                         <span class="truncate">Program Saya</span>
                     </a>
                 @endif
 
-                <a href="{{ route('lms.profile') }}"
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-all {{ request()->routeIs('lms.profile*') ? 'bg-red-50 text-red-600 font-semibold border-l-2 border-red-600' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium border-l-2 border-transparent' }}">
-                    <i data-lucide="user" class="w-4 h-4 shrink-0 {{ request()->routeIs('lms.profile*') ? 'text-red-600' : 'text-slate-400' }}"></i>
-                    <span class="truncate">Profil Saya</span>
-                </a>
             </nav>
-        </div>
-
-        <!-- Sidebar Footer: User & Logout -->
-        <div class="p-3.5 border-t border-slate-100 space-y-2">
-            <a href="{{ route('lms.profile') }}" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 transition">
-                <div class="w-8 h-8 rounded-full {{ $isAdmin ? 'bg-slate-900 text-white' : 'bg-red-50 text-red-600 border border-red-200' }} flex items-center justify-center font-bold text-xs shrink-0">
-                    {{ strtoupper(substr($authUser->name, 0, 2)) }}
-                </div>
-                <div class="min-w-0 flex-1">
-                    <div class="text-xs font-bold text-slate-900 truncate">{{ $authUser->name }}</div>
-                    <div class="text-[10px] text-slate-500 truncate">{{ $roleLabel }}</div>
-                </div>
-            </a>
-
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-red-600 hover:bg-red-50 border border-slate-200 transition">
-                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                    <span>Keluar</span>
-                </button>
-            </form>
         </div>
     </aside>
 
@@ -206,7 +256,7 @@
         <div>
             <div class="h-16 flex items-center justify-between px-5 border-b border-slate-100">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center font-black text-white text-xs">MIT</div>
+                    <img src="{{ asset('images/mit-logo.jpg') }}" alt="MIT-LMS Logo" class="w-8 h-8 rounded-xl object-cover">
                     <span class="font-black text-base text-slate-900">MIT-LMS</span>
                 </div>
                 <button type="button" onclick="closeMobileDrawer()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
@@ -252,11 +302,14 @@
     </aside>
 
     <!-- 3. MAIN CONTENT AREA -->
-    <div class="md:pl-64 flex flex-col min-h-screen pb-20 md:pb-0">
+    <div id="mainContentWrapper" class="md:pl-64 flex flex-col min-h-screen pb-20 md:pb-0 transition-[padding] duration-300 ease-in-out">
         <!-- Topbar -->
         <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/80 h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 min-w-0">
                 <button type="button" onclick="openMobileDrawer()" class="md:hidden w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <button type="button" onclick="toggleDesktopSidebar()" class="hidden md:flex w-9 h-9 rounded-xl hover:bg-slate-100 active:scale-95 text-slate-700 items-center justify-center shrink-0 transition-all cursor-pointer" title="Sembunyikan / Tampilkan Sidebar">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
                 <div class="min-w-0">
@@ -266,15 +319,33 @@
             </div>
 
             <div class="flex items-center gap-2.5 shrink-0">
-                <a href="{{ route('lms.profile') }}" class="flex items-center gap-2 pl-2 sm:border-l border-slate-200">
-                    <div class="w-8 h-8 rounded-full {{ $isAdmin ? 'bg-slate-900 text-white' : 'bg-red-50 text-red-600 border border-red-200' }} flex items-center justify-center font-bold text-xs">
-                        {{ strtoupper(substr($authUser->name, 0, 2)) }}
+                <button type="button" onclick="toggleTheme()" id="themeToggleBtn" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 flex items-center justify-center transition-all cursor-pointer" title="Ganti Tema (Light / Dark)">
+                    <i data-lucide="moon" id="themeIconMoon" class="w-4 h-4"></i>
+                    <i data-lucide="sun" id="themeIconSun" class="w-4 h-4 hidden text-amber-400"></i>
+                </button>
+                @php
+                    $navAvatarRel = $authUser ? 'uploads/avatars/user_' . $authUser->id . '.jpg' : '';
+                    $navHasAvatar = $navAvatarRel && file_exists(public_path($navAvatarRel));
+                @endphp
+                <a href="{{ route('lms.profile') }}" class="flex items-center gap-2.5 pl-2.5 sm:border-l border-slate-200 hover:opacity-85 transition" title="Profil Saya">
+                    <div class="w-9 h-9 rounded-xl overflow-hidden {{ $isAdmin ? 'bg-slate-900 text-white' : 'bg-red-50 text-red-600 border border-red-200' }} flex items-center justify-center font-bold text-xs shrink-0">
+                        @if($navHasAvatar)
+                            <img src="{{ asset($navAvatarRel) }}?v={{ filemtime(public_path($navAvatarRel)) }}" alt="Avatar" class="w-full h-full object-cover">
+                        @else
+                            {{ strtoupper(substr($authUser->name, 0, 2)) }}
+                        @endif
                     </div>
                     <div class="hidden sm:block text-left">
-                        <div class="text-xs font-semibold text-slate-800 leading-tight">{{ $authUser->name }}</div>
-                        <div class="text-[10px] text-slate-500">{{ $roleLabel }}</div>
+                        <div class="text-xs font-bold text-slate-800 leading-tight uppercase">{{ $authUser->name }}</div>
+                        <div class="text-[10px] font-semibold text-red-600 uppercase">{{ $roleLabel }}</div>
                     </div>
                 </a>
+                <form action="{{ route('logout') }}" method="POST" class="shrink-0">
+                    @csrf
+                    <button type="submit" class="w-9 h-9 rounded-xl hover:bg-red-50 text-slate-500 hover:text-red-600 flex items-center justify-center transition cursor-pointer" title="Keluar / Logout">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                </form>
             </div>
         </header>
 
@@ -344,6 +415,25 @@
             document.getElementById('mobileDrawerOverlay').classList.add('hidden');
             document.getElementById('mobileDrawer').classList.add('-translate-x-full');
         }
+        function toggleDesktopSidebar() {
+            const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+            localStorage.setItem('mit_sidebar_collapsed', collapsed ? '1' : '0');
+        }
+        function syncThemeIcon() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const moon = document.getElementById('themeIconMoon');
+            const sun = document.getElementById('themeIconSun');
+            if (moon && sun) {
+                moon.classList.toggle('hidden', isDark);
+                sun.classList.toggle('hidden', !isDark);
+            }
+        }
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('mit_theme', isDark ? 'dark' : 'light');
+            syncThemeIcon();
+        }
+        syncThemeIcon();
     </script>
     @stack('scripts')
 </body>

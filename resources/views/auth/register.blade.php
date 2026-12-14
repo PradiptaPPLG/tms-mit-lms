@@ -32,9 +32,7 @@
 
     <div class="w-full max-w-md">
         <div class="text-center mb-6">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center text-white font-black text-lg shadow-lg shadow-red-500/25 mb-3">
-                MIT
-            </div>
+            <img src="{{ asset('images/mit-logo.jpg') }}" alt="MIT-LMS Logo" class="w-14 h-14 mx-auto rounded-2xl object-cover shadow-lg shadow-red-500/20 mb-3">
             <h1 class="text-2xl font-black tracking-tight text-slate-900">Daftar Peserta MIT-LMS</h1>
             <p class="text-xs text-slate-500 mt-1">Buat akun peserta untuk mengikuti pelatihan &amp; bootcamp</p>
         </div>
