@@ -19,7 +19,7 @@ class AdminController extends Controller
     public function peserta()
     {
         $this->ensureAdmin();
-        $users = User::where('role', 'peserta')->latest()->get();
+        $users = User::where('role', 'peserta')->latest()->paginate(10);
         $targetRole = 'peserta';
         $pageTitle = 'Data Master Peserta';
         return view('lms.admin-users', compact('users', 'targetRole', 'pageTitle'));
@@ -28,7 +28,7 @@ class AdminController extends Controller
     public function pembimbing()
     {
         $this->ensureAdmin();
-        $users = User::where('role', 'pembimbing')->latest()->get();
+        $users = User::where('role', 'pembimbing')->latest()->paginate(10);
         $targetRole = 'pembimbing';
         $pageTitle = 'Data Master Pembimbing';
         return view('lms.admin-users', compact('users', 'targetRole', 'pageTitle'));

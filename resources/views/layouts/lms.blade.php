@@ -168,6 +168,24 @@
         html.dark .hover\:bg-slate-50:hover,
         html.dark .hover\:bg-slate-100:hover { background-color: #3a3b3c !important; }
         html.dark .hover\:text-slate-900:hover { color: #ffffff !important; }
+        .skeleton-shine {
+            position: relative;
+            overflow: hidden;
+            background-color: #e2e8f0;
+        }
+        html.dark .skeleton-shine { background-color: #2f3031; }
+        .skeleton-shine::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            transform: translateX(-100%);
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.85), transparent);
+            animation: tmsShimmer 0.9s infinite;
+        }
+        html.dark .skeleton-shine::after {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+        }
+        @keyframes tmsShimmer { 100% { transform: translateX(100%); } }
     </style>
     <script>
         if (localStorage.getItem('mit_sidebar_collapsed') === '1') {
@@ -373,7 +391,32 @@
 
         <!-- Page Content -->
         <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-            @yield('content')
+            <div id="tmsPageSkeleton" class="hidden opacity-0 transition-opacity duration-300 mas-card p-5 space-y-5">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div class="h-5 w-40 rounded-lg skeleton-shine"></div>
+                        <div class="h-5 w-16 rounded-full skeleton-shine"></div>
+                    </div>
+                    <div class="h-9 w-28 rounded-xl skeleton-shine"></div>
+                </div>
+                <div class="space-y-4">
+                    @for($s = 0; $s < 6; $s++)
+                        <div class="flex items-center justify-between gap-4">
+                            <div class="flex items-center gap-3 flex-1">
+                                <div class="w-10 h-10 rounded-xl skeleton-shine shrink-0"></div>
+                                <div class="space-y-2 flex-1 max-w-md">
+                                    <div class="h-3.5 w-3/4 rounded-md skeleton-shine"></div>
+                                    <div class="h-2.5 w-1/2 rounded-md skeleton-shine"></div>
+                                </div>
+                            </div>
+                            <div class="h-6 w-16 rounded-lg skeleton-shine shrink-0"></div>
+                        </div>
+                    @endfor
+                </div>
+            </div>
+            <div id="tmsPageContent" class="transition-opacity duration-300 opacity-100">
+                @yield('content')
+            </div>
         </main>
     </div>
 
@@ -432,8 +475,56 @@
             const isDark = document.documentElement.classList.toggle('dark');
             localStorage.setItem('mit_theme', isDark ? 'dark' : 'light');
             syncThemeIcon();
+        (function() {
+            const totalEl = document.querySelector('[data-tms-total]');
+            const total = totalEl ? parseInt(totalEl.getAttribute('data-tms-total') || '0', 10) : 0;
+            const skel = document.getElementById('tmsPageSkeleton');
+            const cont = document.getElementById('tmsPageContent');
+            if (total > 10 && skel && cont) {
+                cont.classList.add('hidden', 'opacity-0');
+                cont.classList.remove('opacity-100');
+                skel.classList.remove('hidden', 'opacity-0');
+                skel.classList.add('opacity-100');
+                setTimeout(() => {
+                    skel.classList.remove('opacity-100');
+                    skel.classList.add('opacity-0');
+                    setTimeout(() => {
+                        skel.classList.add('hidden');
+                        cont.classList.remove('hidden');
+                        requestAnimationFrame(() => {
+                            cont.classList.remove('opacity-0');
+                            cont.classList.add('opacity-100');
+                        });
+                    }, 220);
+                }, 700);
+            }
+        })();
         }
         syncThemeIcon();
+        (function() {
+            const totalEl = document.querySelector('[data-tms-total]');
+            const total = totalEl ? parseInt(totalEl.getAttribute('data-tms-total') || '0', 10) : 0;
+            const skel = document.getElementById('tmsPageSkeleton');
+            const cont = document.getElementById('tmsPageContent');
+            if (total > 10 && skel && cont) {
+                cont.classList.add('hidden', 'opacity-0');
+                cont.classList.remove('opacity-100');
+                skel.classList.remove('hidden', 'opacity-0');
+                skel.classList.add('opacity-100');
+                setTimeout(() => {
+                    skel.classList.remove('opacity-100');
+                    skel.classList.add('opacity-0');
+                    setTimeout(() => {
+                        skel.classList.add('hidden');
+                        cont.classList.remove('hidden');
+                        requestAnimationFrame(() => {
+                            cont.classList.remove('opacity-0');
+                            cont.classList.add('opacity-100');
+                        });
+                    }, 220);
+                }, 700);
+            }
+        })();
     </script>
     @stack('scripts')
 </body>

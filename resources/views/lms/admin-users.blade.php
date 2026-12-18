@@ -7,11 +7,11 @@
 @section('content')
     <div class="space-y-6">
         <!-- Daftar Data Master (Full Width) -->
-        <div class="mas-card">
+        <div class="mas-card" data-tms-total="{{ $users->total() }}">
             <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <h3 class="text-sm font-bold text-slate-900">Daftar {{ ucfirst($targetRole) }}</h3>
-                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">{{ $users->count() }} Terdaftar</span>
+                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">{{ $users->total() }} Terdaftar</span>
                 </div>
                 <div class="flex items-center gap-2 w-full sm:w-auto">
                     <div class="flex-1 sm:flex-initial">
@@ -85,6 +85,11 @@
                     <div class="p-8 text-center text-xs text-slate-400">Belum ada data {{ $targetRole }}.</div>
                 @endforelse
             </div>
+            @if($users->hasPages())
+                <div class="px-5 py-3.5 border-t border-slate-200">
+                    {{ $users->links() }}
+                </div>
+            @endif
         </div>
     </div>
 
