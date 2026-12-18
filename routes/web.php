@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 
 // Guest Auth Routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
 // Pendaftaran publik dinonaktifkan (akun peserta & pembimbing dikelola oleh Admin Data Master)
 
 // Authenticated Routes

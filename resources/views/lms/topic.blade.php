@@ -60,7 +60,7 @@
 
                             @elseif($bType === 'text')
                                 <div class="prose-lms text-sm sm:text-base text-slate-700 leading-relaxed break-words" style="overflow-wrap: anywhere;">
-                                    {!! $block['text'] ?? '' !!}
+                                    {!! preg_replace('/\s+on\w+\s*=\s*(["\']).*?\1/i', '', strip_tags($block['text'] ?? '', '<p><br><b><i><u><strong><em><ul><ol><li><a><h1><h2><h3><h4><code><pre>')) !!}
                                 </div>
 
                             @elseif($bType === 'youtube')

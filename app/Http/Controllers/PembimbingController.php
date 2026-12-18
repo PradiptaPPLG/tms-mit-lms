@@ -158,7 +158,7 @@ class PembimbingController extends Controller
     {
         $this->ensurePembimbing();
         $request->validate([
-            'file' => 'required|file|max:10240', // max 10MB (foto atau file soal PDF/DOCX/ZIP)
+            'file' => 'required|file|max:10240|mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,ppt,pptx,xls,xlsx,zip,txt',
         ]);
 
         $file = $request->file('file');
@@ -167,7 +167,8 @@ class PembimbingController extends Controller
             mkdir($dir, 0755, true);
         }
 
-        $safeName = 'file_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+        $safeExt = $file->extension() ?: 'bin';
+        $safeName = 'file_' . time() . '_' . Str::random(6) . '.' . $safeExt;
         $originalName = $file->getClientOriginalName();
         $file->move($dir, $safeName);
 
