@@ -28,7 +28,7 @@ class AuthController extends Controller
 
         if (Auth::attempt([$loginField => $credentials['login_id'], 'password' => $credentials['password']], $request->boolean('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended(route('lms.index'))->with('success', 'Selamat datang kembali, ' . Auth::user()->name . '!');
+            return redirect()->intended(route('lms.index'));
         }
 
         return back()->withInput($request->only('login_id'))->withErrors([
